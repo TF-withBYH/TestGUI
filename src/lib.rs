@@ -1,79 +1,82 @@
 #![allow(unused_imports, dead_code, unused_variables)]
 mod ui_component;
+mod ui_layout;
 mod util;
 use eframe::egui;
-// use egui::{
-//     pos2, vec2, Align, Button, Color32, Frame, Label, Layout, ProgressBar, Rect, Stroke, Ui, Vec2,
-//     Vec2b,
-// };
+
 use egui_extras::{Column, TableBuilder};
+use std::collections::VecDeque;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::time::{Duration, Instant};
-use ui_component::*;
 
-use crate::ui_component::ui_bottom::MyBottom;
-use crate::ui_component::ui_center::MyCenter;
-use crate::ui_component::ui_left::MyLeft;
-use crate::ui_component::ui_right::MyRight;
-use crate::ui_component::ui_top::MyTop;
+// use crate::ui_component::etable::CanMessageTemp;
+use crate::ui_component::*;
+use crate::ui_layout::*;
 use crate::util::util_get_time_ms;
 
 // #[derive(Default)]
 pub struct MyApp {
     name: String,
-    left: MyLeft,
-    right: MyRight,
-    top: MyTop,
-    bottom: MyBottom,
-    center: MyCenter,
-    time_start:Instant,
+    panels: Vec<Box<dyn ui_layout::UserPanel>>,
+    app_state: AppState,
     id_item: u32,
     log: Vec<String>,
 }
 
+pub struct AppState {
+    pub app_item: u8,
+    time_start: Instant,
+    pub logs: VecDeque<String>,
+    pub canlog: VecDeque<etable::CanMessageTemp>,
+    selected_row: Option<usize>,
+}
+
+impl Default for AppState {
+    fn default() -> Self {
+        Self {
+            app_item: 0,
+            time_start: Instant::now(),
+            logs: VecDeque::new(),
+            canlog: VecDeque::new(),
+            selected_row: None,
+        }
+    }
+}
+impl AppState {
+    const MAX_LOGS: usize = 10;
+    pub fn add_log(&mut self, message: impl Into<String>) {
+        if self.logs.len() == Self::MAX_LOGS {
+            self.logs.pop_front(); // 가장 오래된 로그 제거
+        }
+        self.logs.push_back(message.into());
+    }
+
+    pub fn add_canlog(&mut self, msg: etable::CanMessageTemp) {
+        if self.canlog.len() == Self::MAX_LOGS {
+            self.canlog.pop_front(); // 가장 오래된 로그 제거
+        }
+        self.canlog.push_back(msg);
+    }
+
+    pub fn clear_canlog(&mut self) {
+        self.canlog.clear();
+    }
+}
+
 impl Default for MyApp {
     fn default() -> Self {
-        // let (tx, rx) = mpsc::channel();
-
         Self {
             name: "Arthur".to_owned(),
-            left: MyLeft::default(),
-            right: MyRight::default(),
-            top: MyTop::default(),
-            bottom: MyBottom::default(),
-            center: MyCenter::default(),
-            time_start:Instant::now(),
+            panels: vec![
+                Box::new(PanelLeft::default()),
+                Box::new(PanelRight::default()),
+                Box::new(PanelTop::default()),
+                Box::new(PanelBottom::default()),
+                Box::new(PanelCenter::default()),
+            ],
+            app_state: AppState::default(),
             id_item: Default::default(),
             log: vec![],
-            // ch_tx: tx,
-            // ch_rx: rx,
-            // hashmap: std::collections::HashMap::new(),
-            // messages: vec![
-            //     CANMessage {
-            //         id: 0x123,
-            //         dlc: 4,
-            //         data: vec![0x11, 0x22, 0x33, 0x44],
-            //     },
-            //     CANMessage {
-            //         id: 0x456,
-            //         dlc: 2,
-            //         data: vec![0xAB, 0xCD],
-            //     },
-            // ],
-            // messages_temp: vec![
-            //     CanMessageTemp {
-            //         id: 0x123,
-            //         data: [0x11, 0x22, 0x33, 0x44, 0, 0, 0, 0],
-            //         dlc: 4,
-            //         timestamp: Instant::now().elapsed().as_millis() as u64,
-            //     },
-            //     CanMessageTemp {
-            //         id: 0x456,
-            //         data: [0xAB, 0xCD, 0, 0, 0, 0, 0, 0],
-            //         dlc: 2,
-            //         timestamp: Instant::now().elapsed().as_millis() as u64,
-            //     },
-            // ],
         }
     }
 }
@@ -91,9 +94,6 @@ impl MyApp {
         )
     }
 
-    // pub fn get_channel_tx(&self) -> Sender<String> {
-    //     // self.ch_tx.clone()
-    // }
     pub fn add_log(&mut self, log: String) {
         self.log.push(log);
         if self.log.len() > 10 {
@@ -102,14 +102,15 @@ impl MyApp {
     }
 
     pub fn get_time(&mut self) -> f64 {
-        (Instant::now() - self.time_start).as_secs_f64()
+        (Instant::now() - self.app_state.time_start).as_secs_f64()
     }
-
-
 }
 
 impl eframe::App for MyApp {
     fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
-        self.component_layout(ctx);
+        if cfg!(debug_assertions) {
+            // ctx.set_debug_on_hover(true);
+        }
+        ui_layout::show_layout(ctx, &mut self.panels, &mut self.app_state);
     }
 }

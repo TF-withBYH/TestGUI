@@ -1,4 +1,4 @@
-use egui::{Label, RichText, ScrollArea, Ui};
+use egui::{Grid, Label, RichText, ScrollArea, Ui};
 use egui_extras::{Column, TableBuilder};
 
 #[derive(Debug, Clone)]
@@ -98,7 +98,7 @@ pub fn can_message_table(
                                 Label::new(
                                     msg.data
                                         .iter()
-                                        .take(msg.data.len() as usize)
+                                        .take(msg.data.len())
                                         .map(|b| format!("{:02X}", b))
                                         .collect::<Vec<_>>()
                                         .join(" "),
@@ -110,7 +110,7 @@ pub fn can_message_table(
                             click_flag = true;
                         }
                     });
-                    if click_flag == true {
+                    if click_flag {
                         *select = Some(row_idx);
                     }
                 });
@@ -163,4 +163,23 @@ pub fn ui_test_table(ui: &mut Ui, messages: &[CANMessage]) {
                 });
             }
         });
+}
+
+/// helper: 리스트 데이터를 표 형태로 표시
+pub fn show_table<T>(ui: &mut Ui, items: &[T], columns: &[&str], render_row: impl Fn(&T, &mut Ui)) {
+    ScrollArea::vertical().show(ui, |ui| {
+        // 헤더
+        Grid::new("table_grid").striped(true).show(ui, |ui| {
+            for col in columns {
+                ui.label(*col);
+            }
+            ui.end_row();
+
+            // 각 행
+            for item in items {
+                render_row(item, ui);
+                ui.end_row();
+            }
+        });
+    });
 }
