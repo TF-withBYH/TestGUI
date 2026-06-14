@@ -1,5 +1,50 @@
 use egui::{vec2, Id, Margin, Rect, Resize, ScrollArea, Sense, Ui, UiBuilder, Vec2};
 
+pub trait UiExt {
+    fn component_popup(
+        &mut self,
+        id: Id,
+        pop_state: &mut bool,
+        inner: impl FnOnce(&mut Ui),
+    );
+}
+
+impl UiExt for Ui {
+    fn component_popup(
+        &mut self,
+        id: Id,
+        pop_state: &mut bool,
+        inner: impl FnOnce(&mut Ui),
+    ) {
+        if *pop_state {
+            egui::Window::new("Popup")
+                .id(id)
+                .collapsible(true)
+                .resizable(true)
+                .default_width(300.0)
+                .default_height(200.0)
+                .open(pop_state)
+                .show(self.ctx(), |ui| {
+                    inner(ui);
+                });
+        } else {
+            //make scope builder
+            let resp = self
+                .scope_builder(UiBuilder::new().sense(Sense::click()), |ui| {
+                    inner(ui);
+                })
+                .response;
+            //set context menu
+            resp.context_menu(|ui| {
+                if ui.button("Open Popup").clicked() {
+                    *pop_state = true;
+                }
+            });
+        }
+    }
+}
+
+
 // pub fn component_popup(inner: impl FnOnce(&mut egui::Ui)) {
 pub fn component_popup(id: Id, ui: &mut Ui, pop_state: &mut bool, inner: impl FnOnce(&mut Ui)) {
     if *pop_state {

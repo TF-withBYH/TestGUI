@@ -2,6 +2,7 @@
 mod ui_component;
 mod ui_layout;
 mod util;
+mod user_thread;
 use eframe::egui;
 
 use egui_extras::{Column, TableBuilder};
@@ -10,6 +11,7 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::time::{Duration, Instant};
 
 // use crate::ui_component::etable::CanMessageTemp;
+use crate::user_thread::*;
 use crate::ui_component::*;
 use crate::ui_layout::*;
 use crate::util::util_get_time_ms;

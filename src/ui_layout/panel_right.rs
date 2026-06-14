@@ -30,6 +30,7 @@ impl PanelRight {
         ui.button("Click Me3").user_menu(None, |ui| {});
         if ui.button("add log").clicked() {
             self.clickcount += 1;
+            println!("clicked!");
             app_state.add_log(format!(
                 "Button clicked {} in Right Panel (id:{})",
                 self.clickcount, "right"

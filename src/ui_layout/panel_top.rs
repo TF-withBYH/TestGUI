@@ -1,4 +1,4 @@
-use crate::{ui_layout::UserPanel, MyApp};
+use crate::{MyApp, ui_component::component_table::UiExt, ui_layout::UserPanel};
 
 static TOP_PANEL_NAME: &str = "Top Panel";
 pub struct PanelTop {

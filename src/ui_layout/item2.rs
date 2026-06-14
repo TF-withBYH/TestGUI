@@ -2,7 +2,7 @@ use egui::Id;
 
 use crate::ui_component::{
     component_container::component_popup,
-    component_table::{component_show_grid, component_show_table},
+    component_table::{component_show_grid, component_show_table, UiExt},
 };
 
 #[derive(Debug)]
@@ -46,13 +46,30 @@ pub fn item2_ui(state: &mut Item2State, ctx: &egui::Context, ui: &mut egui::Ui) 
         });
     });
 
+    ui.component_grid(&files, &["Name", "Size", "Modfied"], |file, ui| {
+        ui.label(&file.name);
+        ui.label(file.size.to_string());
+        ui.label(&file.modified);
+    });
+    ui.component_table(&state.tempitem, &["id", "Size", "text", "_"], |item, row|{
+        row.col(|ui| {
+            ui.label(item.0.to_string());
+        });
+        row.col(|ui| {
+            ui.label(item.1.to_string());
+        });
+        row.col(|ui| {
+            ui.label(item.2.clone());
+        });
+        row.col(|ui| {
+            //dummy for width control
+        });
+    });
     component_popup(Id::new("item2_2"), ui, &mut state.popup_flag2, |ui| {
         if ui.button("add item").clicked() {
-            state.tempitem.push(TestItem(
-                state.tempitem.len() as u8,
-                1,
-                "test_item".into(),
-            ));
+            state
+                .tempitem
+                .push(TestItem(state.tempitem.len() as u8, 1, "test_item".into()));
         }
 
         component_show_table(
