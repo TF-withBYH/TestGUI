@@ -1,0 +1,249 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CAN Message Table Viewer schemaVersion 2",
+  "description": "BUS 객체 아래 메시지와 시그널을 위치 기반 튜플로 작성하는 CAN Message Table Viewer schemaVersion 2 JSON5 문서입니다. 편집기 자동완성용 보조 스키마이며, 최종 로드 가능 여부는 앱의 검증 결과를 따릅니다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "title", "messages"],
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 2,
+      "description": "BUS 객체와 메시지·시그널 튜플을 사용하는 간소화 스키마 버전입니다."
+    },
+    "title": {
+      "type": "string",
+      "description": "문서 제목입니다."
+    },
+    "description": {
+      "type": "string",
+      "default": "",
+      "description": "문서 설명입니다. 생략하면 빈 문자열을 적용합니다."
+    },
+    "history": {
+      "type": "array",
+      "default": [],
+      "description": "문서 전체 변경 이력입니다. 작성한 순서를 유지합니다.",
+      "items": {
+        "$ref": "#/definitions/historyEntry"
+      }
+    },
+    "messages": {
+      "type": "object",
+      "description": "BUS 이름을 키로, 메시지 튜플 배열을 값으로 사용합니다. 빈 BUS 배열과 빈 객체를 허용합니다.",
+      "additionalProperties": {
+        "type": "array",
+        "description": "[name, id, dlc, signals, options?] 순서의 메시지 튜플 배열입니다.",
+        "items": {
+          "$ref": "#/definitions/messageTuple"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "historyEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "description"],
+      "properties": {
+        "version": {
+          "type": "string",
+          "default": "",
+          "description": "변경 버전 또는 식별자입니다."
+        },
+        "date": {
+          "type": "string",
+          "description": "변경 날짜를 표시하는 문자열입니다."
+        },
+        "author": {
+          "type": "string",
+          "default": "",
+          "description": "변경 작성자입니다."
+        },
+        "description": {
+          "type": "string",
+          "description": "변경 내용입니다."
+        }
+      }
+    },
+    "messageTuple": {
+      "type": "array",
+      "description": "[name, id, dlc, signals, options?] 순서를 지켜 작성합니다.",
+      "items": [
+        {
+          "type": "string",
+          "title": "메시지 이름",
+          "description": "문서 안에서 고유한 메시지 이름입니다."
+        },
+        {
+          "type": "integer",
+          "title": "CAN ID",
+          "minimum": 0,
+          "maximum": 536870911,
+          "description": "CAN 식별자입니다. Extended ID의 최댓값은 0x1FFFFFFF입니다."
+        },
+        {
+          "type": "integer",
+          "title": "DLC",
+          "enum": [0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 24, 32, 48, 64],
+          "description": "데이터 길이(바이트)입니다. Classical CAN 0~8 또는 CAN FD 12·16·20·24·32·48·64를 사용합니다."
+        },
+        {
+          "type": "array",
+          "title": "시그널 튜플",
+          "description": "메시지에 포함된 시그널 튜플 배열입니다. 빈 배열을 허용합니다.",
+          "items": {
+            "$ref": "#/definitions/signalTuple"
+          }
+        },
+        {
+          "$ref": "#/definitions/messageOptions"
+        }
+      ],
+      "additionalItems": false,
+      "minItems": 4,
+      "maxItems": 5
+    },
+    "messageOptions": {
+      "type": "object",
+      "title": "메시지 options",
+      "description": "생략하면 schemaVersion 1과 같은 기본값을 적용합니다.",
+      "additionalProperties": false,
+      "properties": {
+        "idFormat": {
+          "type": "string",
+          "enum": ["standard", "extended"],
+          "default": "standard",
+          "description": "Standard 11-bit 또는 Extended 29-bit CAN ID 형식입니다."
+        },
+        "headerId": {
+          "type": "string",
+          "description": "선택형 Header ID 문자열입니다. 작성한 표기를 그대로 표시합니다."
+        },
+        "cycleTime": {
+          "type": "number",
+          "minimum": 0,
+          "description": "메시지 전송 주기(ms)입니다."
+        },
+        "transmitter": {
+          "type": "string",
+          "default": "",
+          "description": "메시지 송신 노드입니다."
+        },
+        "receivers": {
+          "type": "array",
+          "default": [],
+          "description": "메시지 수신 노드 문자열 배열입니다.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": {
+          "type": "string",
+          "default": "",
+          "description": "메시지 설명입니다."
+        }
+      }
+    },
+    "signalTuple": {
+      "type": "array",
+      "description": "[name, startByte, startBit, length, options?] 순서를 지켜 작성합니다.",
+      "items": [
+        {
+          "type": "string",
+          "title": "시그널 이름",
+          "description": "메시지 안에서 고유한 시그널 이름입니다."
+        },
+        {
+          "type": "integer",
+          "title": "시작 바이트",
+          "minimum": 0,
+          "description": "0부터 시작하는 메시지 내 바이트 위치입니다."
+        },
+        {
+          "type": "integer",
+          "title": "시작 비트",
+          "minimum": 0,
+          "maximum": 7,
+          "description": "바이트 내 비트 위치입니다. bit 0은 LSB, bit 7은 MSB입니다."
+        },
+        {
+          "type": "integer",
+          "title": "비트 길이",
+          "minimum": 1,
+          "description": "1 이상의 시그널 비트 길이입니다."
+        },
+        {
+          "$ref": "#/definitions/signalOptions"
+        }
+      ],
+      "additionalItems": false,
+      "minItems": 4,
+      "maxItems": 5
+    },
+    "signalOptions": {
+      "type": "object",
+      "title": "시그널 options",
+      "description": "생략하면 schemaVersion 1과 같은 기본값을 적용합니다.",
+      "additionalProperties": false,
+      "properties": {
+        "byteOrder": {
+          "type": "string",
+          "enum": ["littleEndian", "bigEndian"],
+          "default": "littleEndian",
+          "description": "바이트 순서입니다. Big Endian은 DBC 방식의 MSB 시작 위치를 사용합니다."
+        },
+        "valueType": {
+          "type": "string",
+          "enum": ["unsigned", "signed"],
+          "default": "unsigned",
+          "description": "원시값의 부호 방식입니다."
+        },
+        "factor": {
+          "type": "number",
+          "default": 1,
+          "description": "물리값 변환 계수입니다. 물리값 = 원시값 × factor + offset"
+        },
+        "offset": {
+          "type": "number",
+          "default": 0,
+          "description": "물리값 변환 오프셋입니다."
+        },
+        "minimum": {
+          "type": "number",
+          "description": "허용 최소 물리값입니다."
+        },
+        "maximum": {
+          "type": "number",
+          "description": "허용 최대 물리값입니다."
+        },
+        "unit": {
+          "type": "string",
+          "default": "",
+          "description": "물리 단위입니다. 예: rpm, °C, km/h"
+        },
+        "receivers": {
+          "type": "array",
+          "default": [],
+          "description": "시그널 수신 노드 문자열 배열입니다.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": {
+          "type": "string",
+          "default": "",
+          "description": "시그널 설명입니다."
+        },
+        "valueDescriptions": {
+          "type": "object",
+          "default": {},
+          "description": "임의의 문자열 키와 대응하는 상태 설명입니다. 예: { \"idle\": \"정지\", \"0A\": \"대기\" }",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
