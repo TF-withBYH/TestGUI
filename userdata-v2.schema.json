@@ -6,6 +6,10 @@
   "additionalProperties": false,
   "required": ["schemaVersion", "title", "messages"],
   "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "VS Code 등 편집기가 사용할 JSON Schema 위치입니다. 앱은 이 값을 메타데이터로 무시합니다."
+    },
     "schemaVersion": {
       "type": "number",
       "const": 2,
@@ -80,7 +84,7 @@
           "title": "CAN ID",
           "minimum": 0,
           "maximum": 536870911,
-          "description": "CAN 식별자입니다. Extended ID의 최댓값은 0x1FFFFFFF입니다."
+          "description": "CAN 식별자입니다. 0x0~0x1FFFFFFF 범위로 작성합니다."
         },
         {
           "type": "integer",
@@ -110,12 +114,6 @@
       "description": "생략하면 schemaVersion 1과 같은 기본값을 적용합니다.",
       "additionalProperties": false,
       "properties": {
-        "idFormat": {
-          "type": "string",
-          "enum": ["standard", "extended"],
-          "default": "standard",
-          "description": "Standard 11-bit 또는 Extended 29-bit CAN ID 형식입니다."
-        },
         "headerId": {
           "type": "string",
           "description": "선택형 Header ID 문자열입니다. 작성한 표기를 그대로 표시합니다."
