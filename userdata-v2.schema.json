@@ -32,6 +32,14 @@
         "$ref": "#/definitions/historyEntry"
       }
     },
+    "customTables": {
+      "type": "array",
+      "default": [],
+      "description": "문서 정보 영역의 버튼으로 팝업해 볼 사용자 정의 테이블 목록입니다. 작성한 순서를 유지합니다.",
+      "items": {
+        "$ref": "#/definitions/customTable"
+      }
+    },
     "messages": {
       "type": "object",
       "description": "BUS 이름을 키로, 메시지 튜플 배열을 값으로 사용합니다. 빈 BUS 배열과 빈 객체를 허용합니다.",
@@ -67,6 +75,66 @@
         "description": {
           "type": "string",
           "description": "변경 내용입니다."
+        }
+      }
+    },
+    "customTableColumn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label"],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "description": "행 데이터에서 셀 값을 찾는 고유 키입니다. 같은 테이블의 열 사이에서 중복될 수 없습니다."
+        },
+        "label": {
+          "type": "string",
+          "description": "화면에 표시할 열 이름입니다."
+        }
+      }
+    },
+    "customTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "columns", "rows"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "이전 문서 호환용 선택 속성입니다. 앱에서 표시나 그룹핑에 사용하지 않습니다."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "팝업 버튼과 팝업 제목에 표시할 이름입니다."
+        },
+        "description": {
+          "type": "string",
+          "default": "",
+          "description": "팝업 상단에 표시할 선택 설명입니다."
+        },
+        "viewGroup": {
+          "type": "string",
+          "minLength": 1,
+          "description": "같은 값을 가진 테이블끼리 한 팝업에 나란히 표시합니다. 생략하면 개별 팝업으로 표시합니다."
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "description": "화면에 표시할 열의 순서와 이름입니다. 개수 제한은 없습니다.",
+          "items": {
+            "$ref": "#/definitions/customTableColumn"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "description": "각 행은 열의 key를 속성 이름으로 사용하는 문자열 객체입니다. 생략한 열은 빈 셀로 표시하며, columns와 rows의 key 일치는 앱에서 검증합니다.",
+          "items": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
         }
       }
     },
@@ -111,7 +179,7 @@
     "messageOptions": {
       "type": "object",
       "title": "메시지 options",
-      "description": "생략하면 schemaVersion 1과 같은 기본값을 적용합니다.",
+      "description": "생략하면 기본값을 적용합니다.",
       "additionalProperties": false,
       "properties": {
         "headerId": {
@@ -182,7 +250,7 @@
     "signalOptions": {
       "type": "object",
       "title": "시그널 options",
-      "description": "생략하면 schemaVersion 1과 같은 기본값을 적용합니다.",
+      "description": "생략하면 기본값을 적용합니다.",
       "additionalProperties": false,
       "properties": {
         "byteOrder": {
